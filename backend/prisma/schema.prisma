@@ -1,0 +1,176 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+  moduleFormat    = "cjs"
+}
+
+datasource db {
+  provider   = "postgresql"
+  extensions = [postgis]
+}
+
+// ==================== USERS ====================
+
+model User {
+  id           String   @id @default(uuid())
+  email        String   @unique
+  passwordHash String?  @map("password_hash")
+  displayName  String   @map("display_name")
+  avatarUrl    String?  @map("avatar_url")
+  googleId     String?  @unique @map("google_id")
+
+  locations  Location[]
+  media      Media[]
+  sharedMaps SharedMap[]
+  aiStories  AiStory[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+// ==================== LOCATIONS ====================
+
+model Location {
+  id     String @id @default(uuid())
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  title       String
+  description String?
+  notes       String? // nhật ký cá nhân
+
+  latitude  Float
+  longitude Float
+  // PostGIS geom column managed via raw SQL migration
+
+  country String?
+  city    String?
+  address String?
+
+  visitDate DateTime         @map("visit_date")
+  rating    Int?             @default(0) // 1-5
+  category  LocationCategory @default(OTHER)
+
+  media Media[]
+  tags  LocationTag[]
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([userId])
+  @@index([visitDate])
+  @@index([country])
+  @@map("locations")
+}
+
+// ==================== MEDIA ====================
+
+model Media {
+  id         String @id @default(uuid())
+  userId     String @map("user_id")
+  user       User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  locationId String @map("location_id")
+  location   Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  type         MediaType
+  url          String   // MinIO object URL
+  thumbnailUrl String?  @map("thumbnail_url")
+  originalName String   @map("original_name")
+  mimeType     String   @map("mime_type")
+  size         Int      // bytes
+
+  metadata Json? // EXIF data, video duration, etc.
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([locationId])
+  @@index([userId])
+  @@map("media")
+}
+
+// ==================== TAGS ====================
+
+model Tag {
+  id        String        @id @default(uuid())
+  name      String        @unique
+  locations LocationTag[]
+
+  @@map("tags")
+}
+
+model LocationTag {
+  locationId String   @map("location_id")
+  location   Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  tagId      String   @map("tag_id")
+  tag        Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([locationId, tagId])
+  @@map("location_tags")
+}
+
+// ==================== SHARING ====================
+
+model SharedMap {
+  id     String @id @default(uuid())
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  slug        String   @unique // public URL slug
+  title       String
+  description String?
+  isPublic    Boolean  @default(true) @map("is_public")
+  expiresAt   DateTime? @map("expires_at")
+
+  // Filter criteria cho shared locations
+  filters Json? // { countries: [], dateRange: {}, categories: [] }
+
+  viewCount Int @default(0) @map("view_count")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([slug])
+  @@map("shared_maps")
+}
+
+// ==================== AI STORIES ====================
+
+model AiStory {
+  id     String @id @default(uuid())
+  userId String @map("user_id")
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  title       String
+  content     String  // generated story (markdown)
+  prompt      String  // user's original prompt/request
+  locationIds String[] @map("location_ids") // related location IDs
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("ai_stories")
+}
+
+// ==================== ENUMS ====================
+
+enum LocationCategory {
+  RESTAURANT
+  HOTEL
+  ATTRACTION
+  NATURE
+  SHOPPING
+  ENTERTAINMENT
+  TRANSPORT
+  OTHER
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+}
+
