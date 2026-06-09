@@ -1,4 +1,5 @@
 import { Injectable, Inject } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AiProvider, TravelContext } from './providers/ai-provider.interface';
 
@@ -19,7 +20,7 @@ export class AiService {
     });
 
     const context: TravelContext = {
-      locations: locations.map((loc) => ({
+      locations: locations.map((loc: Prisma.LocationGetPayload<Record<string, never>>) => ({
         title: loc.title,
         country: loc.country ?? undefined,
         city: loc.city ?? undefined,

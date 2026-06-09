@@ -1,4 +1,5 @@
 import { Injectable, NotFoundException, ForbiddenException } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { CacheKeys, CacheTtlSeconds } from '../../cache/cache.constants';
 import { RedisCacheService } from '../../cache/redis-cache.service';
 import { PrismaService } from '../../prisma/prisma.service';
@@ -139,7 +140,9 @@ export class LocationsService {
       orderBy: { country: 'asc' },
     });
 
-    const result = countries.map((c) => c.country).filter(Boolean) as string[];
+    const result = countries
+      .map((c: Prisma.LocationGetPayload<{ select: { country: true } }>) => c.country)
+      .filter((country: string | null): country is string => Boolean(country));
     await this.cache.setJson(cacheKey, result, CacheTtlSeconds.locationsCountries);
     return result;
   }

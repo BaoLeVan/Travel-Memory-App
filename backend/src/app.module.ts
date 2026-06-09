@@ -13,6 +13,7 @@ import { TimelineModule } from './modules/timeline/timeline.module';
 import { StatisticsModule } from './modules/statistics/statistics.module';
 import { SharingModule } from './modules/sharing/sharing.module';
 import { AiModule } from './modules/ai/ai.module';
+import { HealthModule } from './health.module';
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { AiModule } from './modules/ai/ai.module';
     }),
 
     PrismaModule,
+    HealthModule,
     RedisCacheModule,
 
     AuthModule,
@@ -50,3 +52,4 @@ import { AiModule } from './modules/ai/ai.module';
   ],
 })
 export class AppModule {}
+

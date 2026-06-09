@@ -1,13 +1,13 @@
 services:
   nginx:
-    image: nginx:alpine
+    image: nginx:latest
     container_name: tmm-nginx
     ports:
       - "80:80"
-      - "443:443"
+      - "4443:443"
     volumes:
-      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-      - ./nginx/ssl:/etc/nginx/ssl:ro
+      - ./nginx/map.conf:/etc/nginx/nginx.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
     depends_on:
       backend:
         condition: service_healthy
@@ -56,7 +56,7 @@ services:
       - tmm-network
 
   postgres:
-    image: postgis/postgis:16-3.4
+    image: postgis/postgis:16-3.4-alpine
     container_name: tmm-postgres
     environment:
       POSTGRES_DB: ${DB_NAME}
@@ -76,7 +76,7 @@ services:
       - tmm-network
 
   redis:
-    image: redis:7-alpine
+    image: redis:latest
     container_name: tmm-redis
     command: redis-server --appendonly yes
     volumes:
@@ -101,3 +101,4 @@ volumes:
 networks:
   tmm-network:
     driver: bridge
+

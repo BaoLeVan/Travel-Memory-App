@@ -15,10 +15,10 @@ RUN npm ci
 COPY . .
 
 # Provide a build-time placeholder so prisma config can resolve DATABASE_URL.
-ARG DATABASE_URL="postgresql://postgres:postgres@postgres:5432/travel_memory_map?schema=public"
-ENV DATABASE_URL=$DATABASE_URL
+# ARG DATABASE_URL="postgresql://postgres:postgres@postgres:5432/travel_memory_map?schema=public"
+# ENV DATABASE_URL=$DATABASE_URL
 
-RUN npm run prisma:generate
+RUN npx prisma generate
 RUN npm run build
 
 # Production stage
@@ -40,4 +40,6 @@ ENV NODE_ENV=production
 EXPOSE 3000
 
 # Run migrations then start
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/main"]
+CMD ["sh", "-c", "npx prisma migrate deploy && node dist/src/main"]
+
+
