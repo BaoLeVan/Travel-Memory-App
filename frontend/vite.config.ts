@@ -6,6 +6,11 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     port: 5173,
+    hmr: {
+      protocol: 'wss',     // Chạy qua SSL/HTTPS nên dùng wss
+      host: 'localhost',
+      clientPort: 4443,    // Ép client kết nối WebSocket qua đúng cổng Nginx bên ngoài máy thật
+  },
   },
   build: {
     sourcemap: false,
